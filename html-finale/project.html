@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Resume Filter</title>
+</head>
+<body>
+  <h2>Resume Filter Tool</h2>
+  <form id="resumeForm" enctype="multipart/form-data">
+    <label>Enter Job Requirement:</label>
+    <input type="text" name="keyword" id="keyword" required><br><br>
+
+    <label>Upload Resumes (PDF):</label>
+    <input type="file" name="resumes" id="resumes" multiple><br><br>
+
+    <button type="submit">Filter</button>
+  </form>
+
+  <h3>Results:</h3>
+  <ul id="results"></ul>
+
+  <script>
+    document.getElementById("resumeForm").onsubmit = async (e) => {
+      e.preventDefault();
+      let formData = new FormData();
+      formData.append("keyword", document.getElementById("keyword").value);
+      for (let file of document.getElementById("resumes").files) {
+        formData.append("resumes", file);
+      }
+
+      let response = await fetch("http://127.0.0.1:5000/filter", {
+        method: "POST",
+        body: formData
+      });
+
+      let data = await response.json();
+      let results = document.getElementById("results");
+      results.innerHTML = "";
+      data.forEach(([name, score]) => {
+        let li = document.createElement("li");
+        li.innerText = name + " → Match Score: " + (score*100).toFixed(2) + "%";
+        results.appendChild(li);
+      });
+    };
+  </script>
+</body>
+</html>
